@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Referral Income Calculator</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Income Calc" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <style>
+      :root {
+        --green1: #0ea300;
+        --green2: #74c66e;
+        --cream: #f8f4dc;
+        --ink: #0b0b0b;
+        --muted: #6b7280;
+      }
+      html,
+      body {
+        margin: 0;
+        font-family: ui-rounded, system-ui, -apple-system, "SF Pro Rounded",
+          "Helvetica Neue", Arial;
+        background: #e9f0ea;
+        color: #111;
+      }
+      .wrap {
+        max-width: 820px;
+        margin: 20px auto;
+        padding: 16px;
+      }
+      h1 {
+        font-weight: 900;
+        font-size: 40px;
+        text-align: center;
+        margin: 8px 0 18px;
+      }
+      .card {
+        background: linear-gradient(180deg, var(--green2), var(--green1));
+        color: #fff;
+        border-radius: 24px;
+        padding: 14px 14px 0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      }
+      .screen {
+        background: transparent;
+        border-radius: 20px;
+        padding: 8px 12px 0 12px;
+        min-height: 140px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: end;
+      }
+      .screen h2 {
+        font-size: 40px;
+        font-weight: 800;
+        margin: 0;
+        line-height: 1.1;
+        text-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
+      }
+      .income {
+        font-size: 44px;
+        font-weight: 900;
+        margin: 0 8px 8px 0;
+        text-shadow: 0 3px 2px rgba(0, 0, 0, 0.35);
+      }
+      .table {
+        background: var(--cream);
+        border-radius: 8px 8px 20px 20px;
+        margin-top: 12px;
+        overflow: hidden;
+        border: 1px solid #e7dfb8;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 20px;
+      }
+      thead th {
+        background: #fff6d6;
+        color: #374151;
+        padding: 10px 8px;
+        border-bottom: 2px solid #f0e6ba;
+      }
+      td,
+      th {
+        padding: 14px 10px;
+        text-align: center;
+      }
+      tbody {
+        color: darkgreen;
+      } /* only body text is dark green */
+      tbody tr:nth-child(odd) {
+        background: #fbf8e8;
+      }
+      tbody tr {
+        border-top: 1px dashed #d9d2a8;
+      }
+      .inputs {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 120px;
+        gap: 16px;
+        align-items: end;
+        margin: 20px 6px;
+      }
+      .field {
+        background: #fff;
+        border-radius: 16px;
+        padding: 14px 14px 8px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        border: 1px solid #f0f0f0;
+      }
+      .label {
+        font-size: 18px;
+        color: #111;
+        margin: 0 0 8px;
+      }
+      input[type="number"] {
+        width: 100%;
+        font-size: 42px;
+        font-weight: 800;
+        border: 0;
+        outline: 0;
+        text-align: center;
+        padding: 6px 0;
+        border-radius: 12px;
+        background: #f7faf7;
+      }
+      button.calc {
+        height: 84px;
+        border: 0;
+        border-radius: 18px;
+        font-size: 44px;
+        font-weight: 900;
+        color: #fff;
+        background: linear-gradient(180deg, #5dd35d, #11b411);
+        box-shadow: 0 8px 16px rgba(16, 139, 16, 0.35);
+        cursor: pointer;
+      }
+      .legal {
+        color: #6b7280;
+        font-size: 14px;
+        margin: 12px 8px;
+      }
+      .small {
+        font-size: 14px;
+        color: #6b7280;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Income Calculator</h1>
+
+      <div class="card" role="region" aria-label="calculator display">
+        <div class="screen">
+          <h2>Your Monthly<br />Income:</h2>
+          <div class="income" id="income">$0</div>
+        </div>
+
+        <div class="table">
+          <table aria-describedby="breakdown">
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th id="refHeader">Basic Referrals</th>
+                <th>Layer Total</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="inputs">
+        <label class="field">
+          <div class="label">
+            Number of direct referrals <span class="small">($1 each)</span>
+          </div>
+          <input
+            id="direct"
+            type="number"
+            min="0"
+            step="1"
+            value="5"
+            inputmode="numeric"
+          />
+        </label>
+
+        <label class="field">
+          <div class="label" id="levelLabel">
+            Number of level 2–5 referrals <span class="small">($1 each)</span>
+          </div>
+          <input
+            id="level"
+            type="number"
+            min="0"
+            step="1"
+            value="5"
+            inputmode="numeric"
+          />
+        </label>
+
+        <label class="field">
+          <div class="label">
+            Layers (rows) <span class="small">min 1, max 12</span>
+          </div>
+          <input
+            id="layers"
+            type="number"
+            min="1"
+            max="12"
+            step="1"
+            value="5"
+            inputmode="numeric"
+          />
+        </label>
+
+        <button class="calc" id="go" aria-label="calculate">=</button>
+      </div>
+
+      <p class="legal">
+        <strong>Important legal notice:</strong> This income calculator is for
+        illustrative purposes only.
+      </p>
+    </div>
+
+    <script>
+      const fmt = (n) => "$" + n.toLocaleString();
+
+      function clamp(n, min, max) {
+        return Math.min(max, Math.max(min, n));
+      }
+
+      // Compute layers using geometric progression: L1 = direct, Lk = direct * level^(k-1)
+      function compute(direct, level, layersCount) {
+        const layers = Array.from({ length: layersCount }, (_, i) =>
+          Math.round(direct * Math.pow(level, i))
+        );
+        const total = layers.reduce((a, b) => a + b, 0);
+        return { layers, total };
+      }
+
+      function updateLabels(layersCount) {
+        const levelLabel = document.getElementById("levelLabel");
+        const refHeader = document.getElementById("refHeader");
+        const last = layersCount; // show 2–N
+        levelLabel.innerHTML = `Number of level 2–${last} referrals <span class="small">($1 each)</span>`;
+        refHeader.textContent = "Basic Referrals";
+      }
+
+      function render() {
+        const d = Math.max(
+          0,
+          Number(document.getElementById("direct").value || 0)
+        );
+        const l = Math.max(
+          0,
+          Number(document.getElementById("level").value || 0)
+        );
+        const Lraw = Number(document.getElementById("layers").value || 5);
+        const L = clamp(Math.floor(Lraw), 1, 12);
+
+        // Keep the input field visually clamped too
+        document.getElementById("layers").value = L;
+
+        updateLabels(L);
+        const { layers, total } = compute(d, l, L);
+
+        const tbody = document.getElementById("rows");
+        tbody.innerHTML = layers
+          .map(
+            (v, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${v.toLocaleString()}</td>
+        <td>${fmt(v)}</td>
+      </tr>`
+          )
+          .join("");
+        document.getElementById("income").textContent = fmt(total);
+      }
+
+      // Events
+      document.getElementById("go").addEventListener("click", render);
+      document.getElementById("direct").addEventListener("input", render);
+      document.getElementById("level").addEventListener("input", render);
+      document.getElementById("layers").addEventListener("input", render);
+
+      // PWA SW
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () =>
+          navigator.serviceWorker.register("sw.js")
+        );
+      }
+
+      render(); // initial
+    </script>
+  </body>
+</html>
